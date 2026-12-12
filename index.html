@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuest - Jeu Éducatif Multi-Matières</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+         :root {
+            --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 50%, #f5efff 100%);
+            --card-shadow: 0 12px 28px rgba(31, 38, 135, 0.08);
+            --card-hover-shadow: 0 18px 36px rgba(31, 38, 135, 0.16);
+            
+            /* Couleurs thématiques par matière */
+            --math-color: #4f46e5;
+            --math-bg: #eef2ff;
+            --hist-color: #d97706;
+            --hist-bg: #fffbeb;
+            --sci-color: #059669;
+            --sci-bg: #ecfdf5;
+            --geo-color: #0284c7;
+            --geo-bg: #f0f9ff;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Barre de navigation supérieure */
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .logo-badge {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Cartes de sélection des matières */
+        .subject-card {
+            border: 2px solid transparent;
+            border-radius: 24px;
+            background: #ffffff;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .subject-card:active {
+            transform: translateY(-2px);
+        }
+
+        .icon-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin: 0 auto 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .subject-card:hover .icon-circle {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Styles spécifiques aux matières */
+        .card-math:hover { border-color: var(--math-color); }
+        .card-math .icon-circle { background-color: var(--math-bg); color: var(--math-color); }
+        .badge-math { background-color: var(--math-bg); color: var(--math-color); }
+
+        .card-hist:hover { border-color: var(--hist-color); }
+        .card-hist .icon-circle { background-color: var(--hist-bg); color: var(--hist-color); }
+        .badge-hist { background-color: var(--hist-bg); color: var(--hist-color); }
+
+        .card-sci:hover { border-color: var(--sci-color); }
+        .card-sci .icon-circle { background-color: var(--sci-bg); color: var(--sci-color); }
+        .badge-sci { background-color: var(--sci-bg); color: var(--sci-color); }
+
+        .card-geo:hover { border-color: var(--geo-color); }
+        .card-geo .icon-circle { background-color: var(--geo-bg); color: var(--geo-color); }
+        .badge-geo { background-color: var(--geo-bg); color: var(--geo-color); }
+
+        /* Conteneur principal du Quiz */
+        .quiz-container {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* Chronomètre circulaire / badge */
+        .timer-pill {
+            font-weight: 800;
+            font-size: 1.05rem;
+            padding: 0.45rem 1rem;
+            border-radius: 50px;
+            background-color: #f1f5f9;
+            color: #334155;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .timer-warning {
+            background-color: #fef2f2;
+            color: #dc2626;
+            animation: pulseWarning 1s infinite;
+        }
+
+        @keyframes pulseWarning {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        /* Boutons de choix de réponses */
+        .option-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #334155;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #6366f1;
+            background-color: #f8fafc;
+            transform: translateX(4px);
+        }
+
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            border-radius: 10px;
+            background-color: #f1f5f9;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            margin-right: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) .option-letter {
+            background-color: #6366f1;
+            color: #ffffff;
+        }
+
+        /* États de validation des réponses */
+        .option-correct {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+        }
+
+        .option-correct .option-letter {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+        }
+
+        .option-wrong {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #991b1b !important;
+        }
+
+        .option-wrong .option-letter {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+        }
+
+        /* Boîte d'explication pédagogique */
+        .explanation-box {
+            border-radius: 18px;
+            padding: 1.1rem 1.3rem;
+            animation: slideUpFade 0.35s ease forwards;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animation d'apparition des écrans */
+        .screen-fade {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Boutons d'action principaux */
+        .btn-game-primary {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 0.8rem 1.8rem;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+            transition: all 0.2s ease;
+        }
+
+        .btn-game-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.38);
+            color: white;
+        }
+
+        /* Cercle de score final */
+        .score-ring {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 12px 28px rgba(79, 70, 229, 0.3);
+            border: 6px solid #e0e7ff;
+        }
+
+        /* Pied de page */
+        footer {
+            margin-top: auto;
+        }
+    </style>
+    
+    <!-- Google Fonts : Fredoka pour les titres ludiques et Nunito pour la lisibilité -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    
+    <!-- Bootstrap Icons via CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+</head>
+<body>
+
+    <!-- En-tête de navigation -->
+    <nav class="navbar navbar-custom sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="#" onclick="returnToMenu(); return false;">
+                <span class="logo-badge">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </span>
+                <span class="brand-font fs-3 fw-bold text-dark">Edu<span class="text-primary">Quest</span></span>
+            </a>
+            
+            <div class="d-flex align-items-center gap-3">
+                <!-- Compteur global d'étoiles accumulées -->
+                <div class="bg-warning-subtle text-warning-emphasis px-3 py-2 rounded-pill fw-bold d-flex align-items-center gap-2 shadow-sm">
+                    <i class="bi bi-star-fill text-warning"></i>
+                    <span>Points totaux : <span id="global-score">0</span></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <main class="container my-4 my-md-5 flex-grow-1 d-flex flex-column justify-content-center">
+
+        <!-- =========================================================
+             ÉCRAN 1 : ACCUEIL & SÉLECTION DE LA MATIÈRE
+             ========================================================= -->
+        <section id="home-screen" class="screen-fade">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold mb-2 fs-6">
+                    <i class="bi bi-controller me-1"></i> Apprendre en s'amusant
+                </span>
+                <h1 class="display-5 fw-bold text-dark mb-3">Choisis ton cours du jour !</h1>
+                <p class="lead text-muted fw-semibold mx-auto" style="max-width: 620px;">
+                    Relève le défi dans l'une des quatre matières scolaires ci-dessous. Chaque bonne réponse te rapporte des points et des bonus de rapidité !
+                </p>
+            </div>
+
+            <!-- Grille responsive Bootstrap des 4 matières -->
+            <div class="row g-4 justify-content-center">
+                <!-- Mathématiques -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="subject-card card-math p-4 text-center d-flex flex-column justify-content-between" onclick="startQuiz('math')">
+                        <div>
+                            <div class="icon-circle">
+                                <i class="bi bi-calculator-fill"></i>
+                            </div>
+                            <span class="badge badge-math text-primary rounded-pill px-3 py-1 mb-2 fw-bold">Logique & Calcul</span>
+                            <h3 class="h4 fw-bold mb-2">Mathématiques</h3>
+                            <p class="text-muted small mb-4">
+                                Géométrie, fractions, calcul mental et résolution de problèmes.
+                            </p>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center text-muted small fw-bold border-top pt-3 mb-3">
+                                <span><i class="bi bi-question-circle me-1"></i>5 Questions</span>
+                                <span id="best-math"><i class="bi bi-trophy me-1 text-warning"></i>Record : 0</span>
+                            </div>
+                            <button class="btn btn-outline-primary w-100 rounded-pill fw-bold">
+                                Commencer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Histoire -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="subject-card card-hist p-4 text-center d-flex flex-column justify-content-between" onclick="startQuiz('histoire')">
+                        <div>
+                            <div class="icon-circle">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                            <span class="badge badge-hist rounded-pill px-3 py-1 mb-2 fw-bold" style="color: #d97706;;">Époques & Civilisations</span>
+                            <h3 class="h4 fw-bold mb-2">Histoire</h3>
+                            <p class="text-muted small mb-4">
+                                De l'Antiquité aux temps modernes, explore les grands événements du passé.
+                            </p>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center text-muted small fw-bold border-top pt-3 mb-3">
+                                <span><i class="bi bi-question-circle me-1"></i>5 Questions</span>
+                                <span id="best-histoire"><i class="bi bi-trophy me-1 text-warning"></i>Record : 0</span>
+                            </div>
+                            <button class="btn btn-outline-warning text-dark w-100 rounded-pill fw-bold">
+                                Commencer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sciences -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="subject-card card-sci p-4 text-center d-flex flex-column justify-content-between" onclick="startQuiz('sciences')">
+                        <div>
+                            <div class="icon-circle">
+                                <i class="bi bi-eyedropper"></i>
+                            </div>
+                            <span class="badge badge-sci text-success rounded-pill px-3 py-1 mb-2 fw-bold">Nature & Univers</span>
+                            <h3 class="h4 fw-bold mb-2">Sciences</h3>
+                            <p class="text-muted small mb-4">
+                                Biologie, physique, astronomie et découvertes sur le corps humain.
+                            </p>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center text-muted small fw-bold border-top pt-3 mb-3">
+                                <span><i class="bi bi-question-circle me-1"></i>5 Questions</span>
+                                <span id="best-sciences"><i class="bi bi-trophy me-1 text-warning"></i>Record : 0</span>
+                            </div>
+                            <button class="btn btn-outline-success w-100 rounded-pill fw-bold">
+                                Commencer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Géographie -->
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="subject-card card-geo p-4 text-center d-flex flex-column justify-content-between" onclick="startQuiz('geographie')">
+                        <div>
+                            <div class="icon-circle">
+                                <i class="bi bi-globe-americas"></i>
+                            </div>
+                            <span class="badge badge-geo text-primary rounded-pill px-3 py-1 mb-2 fw-bold">Terre & Capitales</span>
+                            <h3 class="h4 fw-bold mb-2">Géographie</h3>
+                            <p class="text-muted small mb-4">
+                                Continents, océans, fleuves célèbres et capitales du monde entier.
+                            </p>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center text-muted small fw-bold border-top pt-3 mb-3">
+                                <span><i class="bi bi-question-circle me-1"></i>5 Questions</span>
+                                <span id="best-geographie"><i class="bi bi-trophy me-1 text-warning"></i>Record : 0</span>
+                            </div>
+                            <button class="btn btn-outline-info text-dark w-100 rounded-pill fw-bold">
+                                Commencer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ÉCRAN 2 : ZONE DE QUIZ INTERACTIF
+             ========================================================= -->
+        <section id="quiz-screen" class="d-none screen-fade">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-8">
+                    
+                    <!-- Bouton retour discret -->
+                    <div class="mb-3 d-flex justify-content-between align-items-center">
+                        <button class="btn btn-light rounded-pill px-3 fw-bold text-secondary shadow-sm" onclick="returnToMenu()">
+                            <i class="bi bi-arrow-left me-1"></i> Changer de matière
+                        </button>
+                        <span id="quiz-subject-badge" class="badge rounded-pill px-3 py-2 fs-6 fw-bold">
+                            Matière
+                        </span>
+                    </div>
+
+                    <!-- Carte principale du Quiz -->
+                    <div class="quiz-container p-4 p-md-5">
+                        
+                        <!-- En-tête du quiz : Progression, Chrono, Score -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <span class="fw-bold text-secondary">
+                                Question <span id="current-q-num" class="text-dark">1</span> sur <span id="total-q-num">5</span>
+                            </span>
+
+                            <!-- Chronomètre -->
+                            <div id="timer-display" class="timer-pill">
+                                <i class="bi bi-stopwatch-fill"></i>
+                                <span><span id="time-left">20</span>s</span>
+                            </div>
+
+                            <!-- Score de la partie en cours -->
+                            <div class="fw-bold text-primary bg-primary-subtle px-3 py-2 rounded-pill">
+                                Score : <span id="current-score">0</span> pts
+                            </div>
+                        </div>
+
+                        <!-- Barre de progression Bootstrap -->
+                        <div class="progress mb-4" style="height: 12px; border-radius: 10px; background-color: #e2e8f0;">
+                            <div id="quiz-progress-bar" 
+                                 class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                                 role="progressbar" 
+                                 style="width: 20%;" 
+                                 aria-valuenow="20" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+
+                        <!-- Intitulé de la question -->
+                        <h2 id="question-text" class="h3 fw-bold text-dark mb-4 lh-base">
+                            Chargement de la question...
+                        </h2>
+
+                        <!-- Liste des réponses (générée dynamiquement en JS) -->
+                        <div id="options-container" class="d-grid gap-3 mb-4">
+                            <!-- Boutons injectés ici -->
+                        </div>
+
+                        <!-- Retour visuel & Explication pédagogique (masqué par défaut) -->
+                        <div id="feedback-area" class="d-none mb-4">
+                            <div id="explanation-box" class="explanation-box">
+                                <div class="d-flex align-items-start gap-3">
+                                    <i id="feedback-icon" class="bi fs-3"></i>
+                                    <div>
+                                        <h5 id="feedback-title" class="fw-bold mb-1">Titre du retour</h5>
+                                        <p id="feedback-explanation" class="mb-0 small lh-base">Explication détaillée de la réponse.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bouton Question Suivante -->
+                        <div class="d-flex justify-content-end">
+                            <button id="next-btn" class="btn btn-game-primary d-none" onclick="nextQuestion()">
+                                Question suivante <i class="bi bi-arrow-right-circle ms-2"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ÉCRAN 3 : FIN DE PARTIE & RÉSULTATS
+             ========================================================= -->
+        <section id="result-screen" class="d-none screen-fade">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div class="quiz-container p-4 p-md-5 text-center">
+                        
+                        <span id="result-badge" class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold mb-3 fs-6">
+                            Cours terminé !
+                        </span>
+
+                        <h2 class="display-6 fw-bold text-dark mb-4">Résultats du Quiz</h2>
+
+                        <!-- Cercle de score -->
+                        <div class="score-ring mb-4">
+                            <span class="small text-uppercase fw-bold opacity-75">Score Final</span>
+                            <span id="final-score" class="display-5 fw-bold">0</span>
+                            <span class="small fw-semibold">points</span>
+                        </div>
+
+                        <!-- Statistiques rapides -->
+                        <div class="row g-2 justify-content-center mb-4">
+                            <div class="col-6">
+                                <div class="bg-light p-3 rounded-4">
+                                    <div class="text-muted small fw-bold">Bonnes réponses</div>
+                                    <div class="h4 fw-bold text-success mb-0">
+                                        <span id="correct-count">0</span> / <span id="total-count">5</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="bg-light p-3 rounded-4">
+                                    <div class="text-muted small fw-bold">Précision</div>
+                                    <div class="h4 fw-bold text-primary mb-0" id="accuracy-percent">0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Appréciation personnalisée -->
+                        <div class="alert alert-primary border-0 rounded-4 p-3 mb-4">
+                            <h5 id="appreciation-title" class="fw-bold mb-1">Excellent travail !</h5>
+                            <p id="appreciation-text" class="mb-0 small">Tu maîtrises parfaitement ce sujet.</p>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-grid d-sm-flex justify-content-center gap-3">
+                            <button class="btn btn-game-primary" onclick="replayCurrentSubject()">
+                                <i class="bi bi-arrow-repeat me-2"></i>Rejouer ce cours
+                            </button>
+                            <button class="btn btn-outline-secondary rounded-4 px-4 py-2 fw-bold" onclick="returnToMenu()">
+                                <i class="bi bi-grid-fill me-2"></i>Menu des matières
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page simple -->
+    <footer class="text-center py-3 text-muted small">
+        <div class="container">
+            EduQuest &copy; 2026 — Plateforme éducative interactive propulsée par F-Tech
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- =========================================================
+         LOGIQUE DU JEU EN JAVASCRIPT
+         ========================================================= -->
+    <script>
+        /**
+         * Base de données des questions par matière scolaire.
+         * Chaque matière possède un titre, une couleur Bootstrap, et une liste de 5 questions avec explications.
+         */
+        const quizDatabase = {
+            math: {
+                title: "Mathématiques",
+                badgeClass: "badge-math",
+                progressClass: "bg-primary",
+                questions: [
+                    {
+                        question: "Combien font 15 × 6 ?",
+                        options: ["75", "80", "90", "95"],
+                        correctIndex: 2,
+                        explanation: "15 × 6 = (10 × 6) + (5 × 6) = 60 + 30 = 90."
+                    },
+                    {
+                        question: "Quelle est la somme des angles intérieurs d'un triangle ?",
+                        options: ["90°", "180°", "270°", "360°"],
+                        correctIndex: 1,
+                        explanation: "Dans n'importe quel triangle euclidien, la somme des trois angles est toujours égale à 180 degrés."
+                    },
+                    {
+                        question: "Quelle fraction est égale à 0,75 ?",
+                        options: ["1/4", "2/3", "3/4", "4/5"],
+                        correctIndex: 2,
+                        explanation: "3 divisé par 4 égale 0,75, soit 75 %."
+                    },
+                    {
+                        question: "Quel est le périmètre d'un carré dont le côté mesure 7 cm ?",
+                        options: ["14 cm", "21 cm", "28 cm", "49 cm"],
+                        correctIndex: 2,
+                        explanation: "Le périmètre d'un carré est égal à 4 fois la longueur de son côté : 4 × 7 cm = 28 cm."
+                    },
+                    {
+                        question: "Si x + 12 = 25, quelle est la valeur de x ?",
+                        options: ["11", "13", "15", "37"],
+                        correctIndex: 1,
+                        explanation: "Pour isoler x, on soustrait 12 des deux côtés : x = 25 - 12 = 13."
+                    }
+                ]
+            },
+            histoire: {
+                title: "Histoire",
+                badgeClass: "badge-hist",
+                progressClass: "bg-warning",
+                questions: [
+                    {
+                        question: "En quelle année a débuté la Révolution française ?",
+                        options: ["1776", "1789", "1804", "1848"],
+                        correctIndex: 1,
+                        explanation: "La Révolution française a débuté en 1789, marquée notamment par la prise de la Bastille le 14 juillet."
+                    },
+                    {
+                        question: "Quelle civilisation antique a construit les célèbres pyramides de Gizeh ?",
+                        options: ["Les Romains", "Les Grecs", "Les Égyptiens", "Les Mayas"],
+                        correctIndex: 2,
+                        explanation: "Les pyramides de Gizeh ont été érigées par les anciens Égyptiens il y a plus de 4 500 ans comme tombeaux pour les pharaons."
+                    },
+                    {
+                        question: "Qui a inventé l'imprimerie à caractères mobiles en Europe vers 1450 ?",
+                        options: ["Léonard de Vinci", "Johannes Gutenberg", "Galilée", "Christophe Colomb"],
+                        correctIndex: 1,
+                        explanation: "Johannes Gutenberg a révolutionné la diffusion du savoir en Europe grâce à son invention vers 1450."
+                    },
+                    {
+                        question: "Quel explorateur a atteint l'Amérique en 1492 ?",
+                        options: ["Vasco de Gama", "Fernand de Magellan", "Christophe Colomb", "Marco Polo"],
+                        correctIndex: 2,
+                        explanation: "En octobre 1492, Christophe Colomb a accosté sur une île des Bahamas en cherchant une route vers les Indes."
+                    },
+                    {
+                        question: "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?",
+                        options: ["1965", "1969", "1972", "1975"],
+                        correctIndex: 1,
+                        explanation: "Le 20 juillet 1969, l'astronaute Neil Armstrong est devenu le premier humain à poser le pied sur la Lune (mission Apollo 11)."
+                    }
+                ]
+            },
+            sciences: {
+                title: "Sciences",
+                badgeClass: "badge-sci",
+                progressClass: "bg-success",
+                questions: [
+                    {
+                        question: "Quelle planète est surnommée la « planète rouge » ?",
+                        options: ["Vénus", "Mars", "Jupiter", "Saturne"],
+                        correctIndex: 1,
+                        explanation: "Mars doit sa couleur rougeâtre à la grande quantité d'oxyde de fer (rouille) présente à sa surface."
+                    },
+                    {
+                        question: "Quel gaz les plantes absorbent-elles principalement lors de la photosynthèse ?",
+                        options: ["L'oxygène", "L'azote", "Le dioxyde de carbone (CO₂)", "L'hélium"],
+                        correctIndex: 2,
+                        explanation: "Les plantes absorbent le CO₂ de l'air et utilisent l'énergie solaire pour produire du sucre et rejeter de l'oxygène."
+                    },
+                    {
+                        question: "Quelle est la formule chimique de l'eau ?",
+                        options: ["CO₂", "H₂O", "O₂", "NaCl"],
+                        correctIndex: 1,
+                        explanation: "Une molécule d'eau (H₂O) est composée de deux atomes d'hydrogène (H) et d'un atome d'oxygène (O)."
+                    },
+                    {
+                        question: "Quel organe pompe le sang dans tout le corps humain ?",
+                        options: ["Les poumons", "Le foie", "Le cerveau", "Le cœur"],
+                        correctIndex: 3,
+                        explanation: "Le cœur agit comme une pompe musculaire qui fait circuler le sang riche en oxygène vers tous les organes."
+                    },
+                    {
+                        question: "À quelle température l'eau pure bout-elle au niveau de la mer ?",
+                        options: ["50 °C", "90 °C", "100 °C", "120 °C"],
+                        correctIndex: 2,
+                        explanation: "Sous une pression atmosphérique normale, l'eau passe de l'état liquide à l'état gazeux à 100 °C."
+                    }
+                ]
+            },
+            geographie: {
+                title: "Géographie",
+                badgeClass: "badge-geo",
+                progressClass: "bg-info",
+                questions: [
+                    {
+                        question: "Quel est le plus grand océan de la planète Terre ?",
+                        options: ["L'océan Atlantique", "L'océan Indien", "L'océan Pacifique", "L'océan Arctique"],
+                        correctIndex: 2,
+                        explanation: "L'océan Pacifique couvre environ un tiers de la surface totale de la Terre."
+                    },
+                    {
+                        question: "Quelle est la capitale du Cameroun ?",
+                        options: ["Douala", "Yaoundé", "Garoua", "Bafoussam"],
+                        correctIndex: 1,
+                        explanation: "Yaoundé est la capitale politique du Cameroun, tandis que Douala en est la capitale économique."
+                    },
+                    {
+                        question: "Sur quel continent se trouve le désert du Sahara ?",
+                        options: ["Asie", "Amérique du Sud", "Afrique", "Australie"],
+                        correctIndex: 2,
+                        explanation: "Le Sahara est le plus grand désert chaud du monde et s'étend sur le nord du continent africain."
+                    },
+                    {
+                        question: "Quel est le plus long fleuve d'Amérique du Sud ?",
+                        options: ["Le Nil", "L'Amazone", "Le Mississippi", "Le Danube"],
+                        correctIndex: 1,
+                        explanation: "L'Amazone traverse principalement le Brésil et possède le plus grand débit d'eau de tous les fleuves du monde."
+                    },
+                    {
+                        question: "Combien y a-t-il de continents sur Terre selon le modèle classique ?",
+                        options: ["4", "5", "6", "7"],
+                        correctIndex: 3,
+                        explanation: "On distingue généralement 7 continents : Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe et Océanie."
+                    }
+                ]
+            }
+        };
+
+        // Variables d'état du jeu
+        let currentSubjectKey = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+        let correctAnswersCount = 0;
+        let globalTotalScore = 0;
+        let highScores = { math: 0, histoire: 0, sciences: 0, geographie: 0 };
+
+        // Variables du chronomètre
+        const TIME_PER_QUESTION = 20;
+        let timeLeft = TIME_PER_QUESTION;
+        let timerInterval = null;
+        let isAnswered = false;
+
+        // Références aux éléments du DOM
+        const homeScreen = document.getElementById('home-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const currentQNumEl = document.getElementById('current-q-num');
+        const totalQNumEl = document.getElementById('total-q-num');
+        const currentScoreEl = document.getElementById('current-score');
+        const progressBarEl = document.getElementById('quiz-progress-bar');
+        const subjectBadgeEl = document.getElementById('quiz-subject-badge');
+
+        const timerDisplayEl = document.getElementById('timer-display');
+        const timeLeftEl = document.getElementById('time-left');
+
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const explanationBoxEl = document.getElementById('explanation-box');
+        const feedbackIconEl = document.getElementById('feedback-icon');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackExplanationEl = document.getElementById('feedback-explanation');
+        const nextBtnEl = document.getElementById('next-btn');
+
+        /**
+         * Démarre un quiz pour la matière sélectionnée
+         */
+        function startQuiz(subjectKey) {
+            try {
+                const subjectData = quizDatabase[subjectKey];
+                if (!subjectData) return;
+
+                currentSubjectKey = subjectKey;
+                // Copie des questions pour ne pas altérer l'original
+                currentQuestions = [...subjectData.questions];
+                currentQuestionIndex = 0;
+                currentScore = 0;
+                correctAnswersCount = 0;
+
+                // Mise à jour de l'interface du quiz
+                subjectBadgeEl.textContent = subjectData.title;
+                subjectBadgeEl.className = `badge rounded-pill px-3 py-2 fs-6 fw-bold ${subjectData.badgeClass}`;
+                progressBarEl.className = `progress-bar progress-bar-striped progress-bar-animated ${subjectData.progressClass}`;
+                
+                totalQNumEl.textContent = currentQuestions.length;
+                currentScoreEl.textContent = "0";
+
+                // Changement d'écran
+                showScreen(quizScreen);
+                loadQuestion();
+            } catch (error) {
+                console.error("Erreur lors du démarrage du quiz :", error);
+            }
+        }
+
+        /**
+         * Charge et affiche la question courante
+         */
+        function loadQuestion() {
+            isAnswered = false;
+            clearInterval(timerInterval);
+
+            const qData = currentQuestions[currentQuestionIndex];
+            const total = currentQuestions.length;
+
+            // Mise à jour des indicateurs de progression
+            currentQNumEl.textContent = currentQuestionIndex + 1;
+            const progressPercent = ((currentQuestionIndex + 1) / total) * 100;
+            progressBarEl.style.width = `${progressPercent}%`;
+            progressBarEl.setAttribute('aria-valuenow', progressPercent);
+
+            // Affichage de la question
+            questionTextEl.textContent = qData.question;
+
+            // Réinitialisation des zones de retour et du bouton suivant
+            feedbackAreaEl.classList.add('d-none');
+            nextBtnEl.classList.add('d-none');
+            nextBtnEl.innerHTML = (currentQuestionIndex === total - 1) 
+                ? 'Voir mes résultats <i class="bi bi-trophy-fill ms-2"></i>' 
+                : 'Question suivante <i class="bi bi-arrow-right-circle ms-2"></i>';
+
+            // Génération des boutons d'options (A, B, C, D)
+            optionsContainerEl.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            qData.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.innerHTML = `
+                    <span class="option-letter">${letters[index]}</span>
+                    <span>${optionText}</span>
+                `;
+                btn.addEventListener('click', () => handleAnswer(index, btn));
+                optionsContainerEl.appendChild(btn);
+            });
+
+            // Démarrage du chronomètre
+            startTimer();
+        }
+
+        /**
+         * Gère le compte à rebours pour chaque question
+         */
+        function startTimer() {
+            timeLeft = TIME_PER_QUESTION;
+            timeLeftEl.textContent = timeLeft;
+            timerDisplayEl.classList.remove('timer-warning');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timeLeftEl.textContent = timeLeft;
+
+                if (timeLeft <= 5) {
+                    timerDisplayEl.classList.add('timer-warning');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        /**
+         * Gère le cas où le temps est écoulé sans réponse
+         */
+        function handleTimeOut() {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const qData = currentQuestions[currentQuestionIndex];
+            const allButtons = optionsContainerEl.querySelectorAll('.option-btn');
+
+            // Désactive tous les boutons et montre la bonne réponse en vert
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qData.correctIndex) {
+                    btn.classList.add('option-correct');
+                }
+            });
+
+            showFeedback(
+                false,
+                "Temps écoulé !",
+                `La bonne réponse était : "${qData.options[qData.correctIndex]}". ${qData.explanation}`
+            );
+
+            nextBtnEl.classList.remove('d-none');
+        }
+
+        /**
+         * Vérifie la réponse sélectionnée par le joueur
+         */
+        function handleAnswer(selectedIndex, selectedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+
+            const qData = currentQuestions[currentQuestionIndex];
+            const allButtons = optionsContainerEl.querySelectorAll('.option-btn');
+            const isCorrect = (selectedIndex === qData.correctIndex);
+
+            // Verrouille tous les boutons
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qData.correctIndex) {
+                    btn.classList.add('option-correct');
+                }
+            });
+
+            if (isCorrect) {
+                // Calcul des points : 100 points de base + bonus de rapidité (jusqu'à 50 pts)
+                const speedBonus = Math.round((timeLeft / TIME_PER_QUESTION) * 50);
+                const pointsEarned = 100 + speedBonus;
+                
+                currentScore += pointsEarned;
+                correctAnswersCount++;
+                currentScoreEl.textContent = currentScore;
+
+                showFeedback(
+                    true,
+                    `Bravo ! +${pointsEarned} points`,
+                    qData.explanation
+                );
+            } else {
+                selectedBtn.classList.add('option-wrong');
+                showFeedback(
+                    false,
+                    "Oups, mauvaise réponse !",
+                    qData.explanation
+                );
+            }
+
+            nextBtnEl.classList.remove('d-none');
+        }
+
+        /**
+         * Affiche la boîte d'explication en vert ou en rouge
+         */
+        function showFeedback(isSuccess, title, explanation) {
+            feedbackAreaEl.classList.remove('d-none');
+
+            if (isSuccess) {
+                explanationBoxEl.className = "explanation-box bg-success-subtle text-success-emphasis border border-success-subtle";
+                feedbackIconEl.className = "bi bi-check-circle-fill text-success fs-3";
+            } else {
+                explanationBoxEl.className = "explanation-box bg-danger-subtle text-danger-emphasis border border-danger-subtle";
+                feedbackIconEl.className = "bi bi-x-circle-fill text-danger fs-3";
+            }
+
+            feedbackTitleEl.textContent = title;
+            feedbackExplanationEl.textContent = explanation;
+        }
+
+        /**
+         * Passe à la question suivante ou affiche l'écran de fin
+         */
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        /**
+         * Termine la partie, met à jour les scores et affiche le bilan
+         */
+        function endQuiz() {
+            clearInterval(timerInterval);
+
+            // Mise à jour du score global et du record de la matière
+            globalTotalScore += currentScore;
+            document.getElementById('global-score').textContent = globalTotalScore;
+
+            if (currentScore > highScores[currentSubjectKey]) {
+                highScores[currentSubjectKey] = currentScore;
+                const recordEl = document.getElementById(`best-${currentSubjectKey}`);
+                if (recordEl) {
+                    recordEl.innerHTML = `<i class="bi bi-trophy-fill me-1 text-warning"></i>Record : ${currentScore}`;
+                }
+            }
+
+            // Remplissage des données de l'écran de résultats
+            const total = currentQuestions.length;
+            const accuracy = Math.round((correctAnswersCount / total) * 100);
+
+            document.getElementById('result-badge').textContent = `${quizDatabase[currentSubjectKey].title} — Terminé`;
+            document.getElementById('final-score').textContent = currentScore;
+            document.getElementById('correct-count').textContent = correctAnswersCount;
+            document.getElementById('total-count').textContent = total;
+            document.getElementById('accuracy-percent').textContent = `${accuracy}%`;
+
+            // Appréciation personnalisée selon le taux de réussite
+            const appTitleEl = document.getElementById('appreciation-title');
+            const appTextEl = document.getElementById('appreciation-text');
+
+            if (accuracy === 100) {
+                appTitleEl.textContent = "Sans faute ! Un vrai génie 🏆";
+                appTextEl.textContent = "Incroyable ! Tu as répondu correctement à toutes les questions avec brio.";
+            } else if (accuracy >= 80) {
+                appTitleEl.textContent = "Excellent travail ! 🌟";
+                appTextEl.textContent = "Tu as de très solides connaissances dans cette matière. Continue comme ça !";
+            } else if (accuracy >= 60) {
+                appTitleEl.textContent = "Bien joué ! 👍";
+                appTextEl.textContent = "C'est un bon résultat. Encore un petit effort pour atteindre la perfection !";
+            } else {
+                appTitleEl.textContent = "Bon début, persévère ! 💪";
+                appTextEl.textContent = "L'important est d'apprendre de ses erreurs. Relis bien les explications et retente ta chance !";
+            }
+
+            showScreen(resultScreen);
+        }
+
+        /**
+         * Relance immédiatement le cours actuel
+         */
+        function replayCurrentSubject() {
+            if (currentSubjectKey) {
+                startQuiz(currentSubjectKey);
+            }
+        }
+
+        /**
+         * Retourne au menu principal des matières
+         */
+        function returnToMenu() {
+            clearInterval(timerInterval);
+            showScreen(homeScreen);
+        }
+
+        /**
+         * Utilitaire pour basculer proprement entre les sections
+         */
+        function showScreen(screenToShow) {
+            homeScreen.classList.add('d-none');
+            quizScreen.classList.add('d-none');
+            resultScreen.classList.add('d-none');
+
+            screenToShow.classList.remove('d-none');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+ :root {
+            --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 50%, #f5efff 100%);
+            --card-shadow: 0 12px 28px rgba(31, 38, 135, 0.08);
+            --card-hover-shadow: 0 18px 36px rgba(31, 38, 135, 0.16);
+            
+            /* Couleurs thématiques par matière */
+            --math-color: #4f46e5;
+            --math-bg: #eef2ff;
+            --hist-color: #d97706;
+            --hist-bg: #fffbeb;
+            --sci-color: #059669;
+            --sci-bg: #ecfdf5;
+            --geo-color: #0284c7;
+            --geo-bg: #f0f9ff;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Barre de navigation supérieure */
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .logo-badge {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Cartes de sélection des matières */
+        .subject-card {
+            border: 2px solid transparent;
+            border-radius: 24px;
+            background: #ffffff;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .subject-card:active {
+            transform: translateY(-2px);
+        }
+
+        .icon-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin: 0 auto 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .subject-card:hover .icon-circle {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Styles spécifiques aux matières */
+        .card-math:hover { border-color: var(--math-color); }
+        .card-math .icon-circle { background-color: var(--math-bg); color: var(--math-color); }
+        .badge-math { background-color: var(--math-bg); color: var(--math-color); }
+
+        .card-hist:hover { border-color: var(--hist-color); }
+        .card-hist .icon-circle { background-color: var(--hist-bg); color: var(--hist-color); }
+        .badge-hist { background-color: var(--hist-bg); color: var(--hist-color); }
+
+        .card-sci:hover { border-color: var(--sci-color); }
+        .card-sci .icon-circle { background-color: var(--sci-bg); color: var(--sci-color); }
+        .badge-sci { background-color: var(--sci-bg); color: var(--sci-color); }
+
+        .card-geo:hover { border-color: var(--geo-color); }
+        .card-geo .icon-circle { background-color: var(--geo-bg); color: var(--geo-color); }
+        .badge-geo { background-color: var(--geo-bg); color: var(--geo-color); }
+
+        /* Conteneur principal du Quiz */
+        .quiz-container {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* Chronomètre circulaire / badge */
+        .timer-pill {
+            font-weight: 800;
+            font-size: 1.05rem;
+            padding: 0.45rem 1rem;
+            border-radius: 50px;
+            background-color: #f1f5f9;
+            color: #334155;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .timer-warning {
+            background-color: #fef2f2;
+            color: #dc2626;
+            animation: pulseWarning 1s infinite;
+        }
+
+        @keyframes pulseWarning {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        /* Boutons de choix de réponses */
+        .option-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #334155;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #6366f1;
+            background-color: #f8fafc;
+            transform: translateX(4px);
+        }
+
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            border-radius: 10px;
+            background-color: #f1f5f9;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            margin-right: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) .option-letter {
+            background-color: #6366f1;
+            color: #ffffff;
+        }
+
+        /* États de validation des réponses */
+        .option-correct {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+        }
+
+        .option-correct .option-letter {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+        }
+
+        .option-wrong {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #991b1b !important;
+        }
+
+        .option-wrong .option-letter {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+        }
+
+        /* Boîte d'explication pédagogique */
+        .explanation-box {
+            border-radius: 18px;
+            padding: 1.1rem 1.3rem;
+            animation: slideUpFade 0.35s ease forwards;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animation d'apparition des écrans */
+        .screen-fade {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Boutons d'action principaux */
+        .btn-game-primary {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 0.8rem 1.8rem;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+            transition: all 0.2s ease;
+        }
+
+        .btn-game-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.38);
+            color: white;
+        }
+
+        /* Cercle de score final */
+        .score-ring {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 12px 28px rgba(79, 70, 229, 0.3);
+            border: 6px solid #e0e7ff;
+        }
+
+        /* Pied de page */
+        footer {
+            margin-top: auto;
+        }
